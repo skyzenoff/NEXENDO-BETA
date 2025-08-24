@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nintendo 3DS Emulation Server</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-gamepad me-2"></i>
+                Nintendo 3DS Server
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="admin.html">
+                    <i class="fas fa-cog me-1"></i>
+                    Administration
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-info-circle me-2"></i>État du serveur</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="status-indicator online me-3"></div>
+                                    <div>
+                                        <strong>Serveur NEX</strong>
+                                        <div class="text-muted small">Port: <span id="nex-port">60000</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="status-indicator online me-3"></div>
+                                    <div>
+                                        <strong>Interface Web</strong>
+                                        <div class="text-muted small">Port: <span id="web-port">5000</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="users-online">0</div>
+                                    <div class="stat-label">Utilisateurs en ligne</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="active-races">0</div>
+                                    <div class="stat-label">Courses Mario Kart 7</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="total-users">0</div>
+                                    <div class="stat-label">Total utilisateurs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-users me-2"></i>Utilisateurs récents</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nom d'utilisateur</th>
+                                        <th>Principal ID</th>
+                                        <th>Statut</th>
+                                        <th>Dernière connexion</th>
+                                        <th>Jeu actuel</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-users">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Chargement des données...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-chart-line me-2"></i>Statistiques</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h6>Activité des dernières 24h</h6>
+                            <canvas id="activity-chart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Jeux populaires</h6>
+                            <div class="game-stats">
+                                <div class="game-stat-item">
+                                    <i class="fas fa-car text-primary me-2"></i>
+                                    <span>Mario Kart 7</span>
+                                    <span class="badge bg-primary ms-auto" id="mk7-players">0</span>
+                                </div>
+                                <div class="game-stat-item">
+                                    <i class="fas fa-users text-success me-2"></i>
+                                    <span>Liste d'amis</span>
+                                    <span class="badge bg-success ms-auto" id="friend-requests">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-exclamation-triangle me-2"></i>Journal d'événements</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="log-entries" id="log-entries">
+                            <div class="log-entry info">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <div class="log-message">Serveur démarré</div>
+                                    <div class="log-time">Il y a quelques instants</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <h5>À propos</h5>
+                    <p>
+                        Serveur d'émulation Nintendo 3DS open source compatible avec les protocoles
+                        NEX et les services Nintendo Network. Support pour les listes d'amis et
+                        Mario Kart 7 multijoueur.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Informations techniques</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Version NEX:</strong> 3.5.0</li>
+                        <li><strong>Version Nintendo Network:</strong> 3.4.0</li>
+                        <li><strong>Base de données:</strong> SQLite</li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 Nintendo 3DS Emulation Server - Projet open source</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Initialize dashboard
+        let activityChart = null;
+
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                // Update statistics
+                document.getElementById('users-online').textContent = data.usersOnline || 0;
+                document.getElementById('active-races').textContent = data.activeRaces || 0;
+                document.getElementById('total-users').textContent = data.totalUsers || 0;
+                document.getElementById('mk7-players').textContent = data.marioKart7Players || 0;
+                document.getElementById('friend-requests').textContent = data.pendingFriendRequests || 0;
+                
+                // Update recent users table
+                updateRecentUsersTable(data.recentUsers || []);
+                
+                // Update activity chart
+                updateActivityChart(data.activityData || []);
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showErrorMessage('Erreur lors du chargement des données');
+            }
+        }
+
+        function updateRecentUsersTable(users) {
+            const tbody = document.getElementById('recent-users');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            Aucun utilisateur récent
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>
+                        <i class="fas fa-user me-2"></i>
+                        ${escapeHtml(user.username)}
+                    </td>
+                    <td><code>${user.principalId}</code></td>
+                    <td>
+                        <span class="badge bg-${user.isOnline ? 'success' : 'secondary'}">
+                            ${user.isOnline ? 'En ligne' : 'Hors ligne'}
+                        </span>
+                    </td>
+                    <td>${user.lastLogin ? formatDate(user.lastLogin) : 'Jamais'}</td>
+                    <td>
+                        ${user.currentGame ? 
+                            `<i class="fas fa-gamepad me-1"></i>${escapeHtml(user.currentGame)}` : 
+                            '<span class="text-muted">Aucun</span>'
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateActivityChart(activityData) {
+            const ctx = document.getElementById('activity-chart').getContext('2d');
+            
+            if (activityChart) {
+                activityChart.destroy();
+            }
+            
+            activityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: activityData.map(d => formatTime(d.hour)),
+                    datasets: [{
+                        label: 'Utilisateurs actifs',
+                        data: activityData.map(d => d.activeUsers),
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadRecentLogs() {
+            try {
+                const response = await fetch('/api/logs/recent');
+                const logs = await response.json();
+                
+                const logEntries = document.getElementById('log-entries');
+                logEntries.innerHTML = logs.map(log => `
+                    <div class="log-entry ${log.level}">
+                        <i class="fas fa-${getLogIcon(log.level)}"></i>
+                        <div>
+                            <div class="log-message">${escapeHtml(log.message)}</div>
+                            <div class="log-time">${formatDate(log.timestamp)}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading logs:', error);
+            }
+        }
+
+        function getLogIcon(level) {
+            const icons = {
+                info: 'info-circle',
+                warn: 'exclamation-triangle',
+                error: 'times-circle',
+                debug: 'bug'
+            };
+            return icons[level] || 'info-circle';
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Il y a quelques instants';
+            if (diff < 3600000) return `Il y a ${Math.floor(diff / 60000)} min`;
+            if (diff < 86400000) return `Il y a ${Math.floor(diff / 3600000)}h`;
+            
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatTime(hour) {
+            return `${hour}:00`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showErrorMessage(message) {
+            // Simple error display - could be enhanced with toast notifications
+            console.error(message);
+        }
+
+        // Auto-refresh data
+        setInterval(loadDashboardData, 30000); // Every 30 seconds
+        setInterval(loadRecentLogs, 60000);    // Every minute
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardData();
+            loadRecentLogs();
+        });
+    </script>
+</body>
+</html>
